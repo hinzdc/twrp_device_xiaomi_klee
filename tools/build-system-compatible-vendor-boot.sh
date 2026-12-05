@@ -13,6 +13,7 @@ AVBTOOL="${HOST_BIN}/avbtool"
 
 STOCK_DTB="${DEVICE_DIR}/prebuilt/dtb/mt6899-klee.dtb"
 DTB_PATCHER="${DEVICE_DIR}/tools/patch-vendor-boot-dtb.py"
+RAMDISK_TRIMMER="${DEVICE_DIR}/tools/trim-stock-vendor-ramdisk.py"
 PLATFORM_LZ4="${DEVICE_DIR}/prebuilt/stock_vendor_ramdisk.cpio.lz4"
 RECOVERY_LZ4="${PRODUCT_OUT}/obj/PACKAGING/vendor_ramdisk_fragments_intermediates/recovery.cpio.lz4"
 
@@ -23,8 +24,13 @@ trap 'rm -rf "$work_dir"' EXIT
 
 unsigned_image="${work_dir}/vendor_boot.img"
 patched_dtb="${work_dir}/mt6899-klee-no-usb-offload.dtb"
+trimmed_platform="${work_dir}/stock-platform-trimmed.cpio.lz4"
 
 python3 "$DTB_PATCHER" --input "$STOCK_DTB" --output "$patched_dtb"
+python3 "$RAMDISK_TRIMMER" \
+    --input "$PLATFORM_LZ4" \
+    --recovery-fragment "$RECOVERY_LZ4" \
+    --output "$trimmed_platform"
 
 "$MKBOOTIMG" \
     --dtb "$patched_dtb" \
@@ -36,7 +42,7 @@ python3 "$DTB_PATCHER" --input "$STOCK_DTB" --output "$patched_dtb"
     --ramdisk_offset 0x26f08000 \
     --tags_offset 0x07c88000 \
     --dtb_offset 0x07c88000 \
-    --vendor_ramdisk "$PLATFORM_LZ4" \
+    --vendor_ramdisk "$trimmed_platform" \
     --ramdisk_type RECOVERY \
     --ramdisk_name recovery \
     --vendor_ramdisk_fragment "$RECOVERY_LZ4" \
