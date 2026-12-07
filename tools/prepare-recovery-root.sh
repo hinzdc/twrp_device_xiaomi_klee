@@ -21,10 +21,12 @@ fi
 
 health_rc="$ramdisk/system/etc/init/android.hardware.health-service.example_recovery.rc"
 health_manifest="$ramdisk/system/etc/vintf/manifest/android.hardware.health-service.example.xml"
-echo "-- Removing the stock HOS4 AIDL health service with its invalid framework VINTF fragment"
-rm -f "$health_rc" "$health_manifest"
-if [ -e "$health_rc" ] || [ -e "$health_manifest" ]; then
-    echo "failed to remove the incompatible stock HOS4 AIDL health service" >&2
+bootctl_rc="$ramdisk/system/etc/init/android.hardware.boot-service.mtk_recovery.rc"
+bootctl_manifest="$ramdisk/system/etc/vintf/manifest/android.hardware.boot-service.mtk.xml"
+echo "-- Removing stock recovery init/VINTF fragments from /system"
+rm -f "$health_rc" "$health_manifest" "$bootctl_rc" "$bootctl_manifest"
+if [ -e "$health_rc" ] || [ -e "$health_manifest" ] || [ -e "$bootctl_rc" ] || [ -e "$bootctl_manifest" ]; then
+    echo "failed to remove stock recovery init/VINTF fragments from /system" >&2
     exit 1
 fi
 

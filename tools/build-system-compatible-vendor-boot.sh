@@ -58,6 +58,10 @@ fingerprint="$(cat "${PRODUCT_OUT}/build_fingerprint.txt")"
 mkdir -p "$(dirname "$OUTPUT_IMAGE")"
 mv -f "$unsigned_image" "$OUTPUT_IMAGE"
 
+if [ "$OUTPUT_IMAGE" != "${PRODUCT_OUT}/vendor_boot.img" ]; then
+    cp -fp "$OUTPUT_IMAGE" "${PRODUCT_OUT}/vendor_boot.img"
+fi
+
 rm -f \
     "${PRODUCT_OUT}/OrangeFox-R12.0-Unofficial-klee.zip" \
     "${PRODUCT_OUT}/OrangeFox-R12.0-Unofficial-klee.zip.md5"

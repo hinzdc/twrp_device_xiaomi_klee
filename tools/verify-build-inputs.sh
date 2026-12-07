@@ -29,10 +29,15 @@ for script in \
     fi
 done
 
-if [[ -f "${DEVICE_DIR}/tools/verify-source-manifest.py" ]]; then
-    python3 "${DEVICE_DIR}/tools/verify-source-manifest.py" --help >/dev/null || \
-        fail "Python syntax check failed: tools/verify-source-manifest.py"
-fi
+for py_script in \
+    "${DEVICE_DIR}/tools/verify-source-manifest.py" \
+    "${DEVICE_DIR}/tools/patch-vendor-boot-dtb.py" \
+    "${DEVICE_DIR}/tools/trim-stock-vendor-ramdisk.py"; do
+    if [[ -f "$py_script" ]]; then
+        python3 "$py_script" --help >/dev/null || \
+            fail "Python syntax check failed: $py_script"
+    fi
+done
 
 if (( failures > 0 )); then
     echo "Preflight failed with ${failures} error(s)" >&2
