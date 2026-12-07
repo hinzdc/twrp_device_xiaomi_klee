@@ -19,6 +19,26 @@ if [ -f "$minuitwrp_src" ]; then
     cp -fp "$minuitwrp_src" "$minuitwrp_dst"
 fi
 
+health_rc="$ramdisk/system/etc/init/android.hardware.health-service.example_recovery.rc"
+echo "-- Adding libc++ compatibility preload to the stock HOS4 health recovery service"
+mkdir -p "$(dirname "$health_rc")"
+health_compat="$ramdisk/system/lib64/libklee_libcxx_compat.so"
+if [ ! -f "$health_compat" ]; then
+    echo "missing stock/HOS4 health libc++ compatibility library: $health_compat" >&2
+    exit 1
+fi
+cat > "$health_rc" <<'EOF'
+service vendor.health-default /system/bin/hw/android.hardware.health-service.example_recovery
+    class hal
+    seclabel u:r:hal_health_default:s0
+    user system
+    group system
+    capabilities WAKE_ALARM BLOCK_SUSPEND
+    file /dev/kmsg w
+    setenv LD_LIBRARY_PATH /system/lib64:/vendor/lib64
+    setenv LD_PRELOAD /system/lib64/libklee_libcxx_compat.so
+EOF
+
 if [ -d "$ramdisk/twres/fonts" ]; then
     find "$ramdisk/twres" -type f -name '*.xml' -print0 |
         xargs -0 sed -Ei 's/filename="[^"]+\.(ttf|otf|ttc)"/filename="MiSans.ttf"/g'
