@@ -20,24 +20,13 @@ if [ -f "$minuitwrp_src" ]; then
 fi
 
 health_rc="$ramdisk/system/etc/init/android.hardware.health-service.example_recovery.rc"
-echo "-- Adding libc++ compatibility preload to the stock HOS4 health recovery service"
-mkdir -p "$(dirname "$health_rc")"
-health_compat="$ramdisk/system/lib64/libklee_libcxx_compat.so"
-if [ ! -f "$health_compat" ]; then
-    echo "missing stock/HOS4 health libc++ compatibility library: $health_compat" >&2
+health_manifest="$ramdisk/system/etc/vintf/manifest/android.hardware.health-service.example.xml"
+echo "-- Removing the stock HOS4 AIDL health service with its invalid framework VINTF fragment"
+rm -f "$health_rc" "$health_manifest"
+if [ -e "$health_rc" ] || [ -e "$health_manifest" ]; then
+    echo "failed to remove the incompatible stock HOS4 AIDL health service" >&2
     exit 1
 fi
-cat > "$health_rc" <<'EOF'
-service vendor.health-default /system/bin/hw/android.hardware.health-service.example_recovery
-    class hal
-    seclabel u:r:hal_health_default:s0
-    user system
-    group system
-    capabilities WAKE_ALARM BLOCK_SUSPEND
-    file /dev/kmsg w
-    setenv LD_LIBRARY_PATH /system/lib64:/vendor/lib64
-    setenv LD_PRELOAD /system/lib64/libklee_libcxx_compat.so
-EOF
 
 if [ -d "$ramdisk/twres/fonts" ]; then
     find "$ramdisk/twres" -type f -name '*.xml' -print0 |
